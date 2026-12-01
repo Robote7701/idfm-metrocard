@@ -40,15 +40,18 @@ L'intégration rafraîchit les horaires toutes les 3 minutes, et la carte recalc
 ## 📦 Installation
 
 ### Avec HACS (recommandé)
-Le plus simple : clique sur ce bouton, il ouvre directement la carte dans ta Home Assistant.
+La carte fait partie de la liste par défaut de HACS :
+1. Ouvre **HACS** et cherche **IDFM Metrocard** (ou clique sur le bouton ci-dessous, il ouvre directement la carte dans ta Home Assistant).
+2. **Télécharger**.
+3. Recharge la page (Ctrl+Maj+R). Dans l'app : *Paramètres → Réinitialiser le cache du frontend*.
 
 [![Ouvrir dans le Marketplace / HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robote7701&repository=idfm-metrocard&category=plugin)
 
-Sinon, à la main :
-1. HACS → menu **⋮** → **Dépôts personnalisés**.
-2. URL : `https://github.com/robote7701/idfm-metrocard`, catégorie **Dashboard** (ou *Lovelace*).
-3. Cherche **IDFM Metrocard** → **Télécharger**.
-4. Recharge la page (Ctrl+Maj+R). Dans l'app : *Paramètres → Réinitialiser le cache du frontend*.
+<details>
+<summary>La carte n'apparaît pas dans la recherche ?</summary>
+
+Ajoute-la en dépôt personnalisé : HACS → menu **⋮** → **Dépôts personnalisés**, URL `https://github.com/robote7701/idfm-metrocard`, catégorie **Dashboard** (ou *Lovelace*), puis télécharge-la.
+</details>
 
 ### À la main
 1. Copie `idfm-metrocard.js` dans `/config/www/`.
@@ -184,7 +187,7 @@ Just pick the **device**: the card finds its sensors, the line and the stop name
 ### Install
 [![Ouvrir dans le Marketplace / HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=robote7701&repository=idfm-metrocard&category=plugin)
 
-HACS → **⋮** → Custom repositories → `https://github.com/robote7701/idfm-metrocard`, category **Dashboard** → download → hard refresh. Or copy `idfm-metrocard.js` to `/config/www/` and add `/local/idfm-metrocard.js` as a *JavaScript module* resource.
+Search for **IDFM Metrocard** in HACS → **Download** → hard refresh. Not showing up? Add it as a custom repository: HACS → **⋮** → **Custom repositories** → `https://github.com/robote7701/idfm-metrocard`, category **Dashboard**. Or copy `idfm-metrocard.js` to `/config/www/` and add `/local/idfm-metrocard.js` as a *JavaScript module* resource.
 
 ### Config
 Use the visual editor, or YAML:
