@@ -4,7 +4,7 @@
  * (https://github.com/droso-hass/idfm).
  * Licence MIT.
  */
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 const CARD_TAG = 'idfm-metrocard';
 const EDITOR_TAG = 'idfm-metrocard-editor';
 
@@ -38,6 +38,7 @@ const I18N = {
     },
     until: (t, sameDay) => (sameDay ? `jusqu'à ${t}` : `jusqu'au ${t}`),
     night: 'Fin de service', goodnight: 'Bonne nuit !',
+    down: '⚠ Données indisponibles', downHint: 'L\'intégration IDFM ne répond pas',
     asleep: { metro: 'Les métros dorment', rer: 'Les trains dorment', train: 'Les trains dorment', tram: 'Les trams dorment', bus: 'Les bus dorment' },
     tomorrow: 'reprise demain matin',
   },
@@ -54,6 +55,7 @@ const I18N = {
     },
     until: (t) => `until ${t}`,
     night: 'End of service', goodnight: 'Good night!',
+    down: '⚠ Data unavailable', downHint: 'The IDFM integration is not responding',
     asleep: { metro: 'The metro is asleep', rer: 'Trains are asleep', train: 'Trains are asleep', tram: 'Trams are asleep', bus: 'Buses are asleep' },
     tomorrow: 'back tomorrow morning',
   },
@@ -222,6 +224,8 @@ class IdfmMetrocard extends HTMLElement {
     const inc = toList(spec.include_destinations).map(norm);
     const exc = toList(spec.exclude_destinations).map(norm);
     const now = Date.now();
+    // Panne de l'intégration : tous les capteurs d'horaire sont indisponibles (ou absents).
+    const down = r.timing.every((id) => !h.states[id] || h.states[id].state === 'unavailable');
     for (const id of r.timing) {
       const st = h.states[id];
       if (!st || ['unknown', 'unavailable', ''].includes(st.state)) continue;
@@ -238,7 +242,7 @@ class IdfmMetrocard extends HTMLElement {
       out.push({ m, t, dest, atStop: a.at_stop === true, status: a.status });
     }
     out.sort((x, y) => x.t - y.t);
-    return { trains: out.slice(0, 2), cancelled };
+    return { trains: out.slice(0, 2), cancelled, down };
   }
 
   // État du trafic de la ligne : niveau (couleur), libellé court, résumé, fin prévue.
@@ -290,7 +294,7 @@ class IdfmMetrocard extends HTMLElement {
 
   // La ligne « dort » : aucun départ, rien de supprimé, trafic normal, et c'est la nuit.
   _asleep(it) {
-    return !it.trains.length && !it.cancelled && ['ok', 'info'].includes(it.st.level) && this._isNight();
+    return !it.down && !it.trains.length && !it.cancelled && ['ok', 'info'].includes(it.st.level) && this._isNight();
   }
 
   _line(spec, r) {
@@ -372,7 +376,8 @@ class IdfmMetrocard extends HTMLElement {
     const asleep = this._asleep(it);
     let info = '';
     trains.forEach((tr, i) => { info += `<div class="dl"><b>${t.nth[i]}</b> ${esc(tr.dest)}</div>`; });
-    if (!trains.length) info += `<div class="dl">${asleep ? t.goodnight : t.none}</div>`;
+    if (it.down) info += `<div class="warn">${t.down}</div><div class="dl">${t.downHint}</div>`;
+    else if (!trains.length) info += `<div class="dl">${asleep ? t.goodnight : t.none}</div>`;
     if (cancelled) info += `<div class="warn">${t.cancelled(cancelled)}</div>`;
     if (!c.show_status && st.level !== 'ok') info += `<div class="warn">${t.traffic}</div>`;
     return `
@@ -407,7 +412,8 @@ class IdfmMetrocard extends HTMLElement {
         <div class="rb">${this._badges(L, true)}</div>
         <div class="rd"><div class="rt">${esc(title)}</div>${sub ? `<div class="rs">${esc(sub)}</div>` : ''}
           <div ${st.entity ? `data-entity="${esc(st.entity)}"` : ''}>${this._pill(st)}</div></div>
-        ${this._asleep(it) ? `<div class="mz">${sleepyTrain(L.color, 30)}<span>${t.night}</span></div>`
+        ${it.down ? `<div class="mz mdown">${t.down}</div>`
+          : this._asleep(it) ? `<div class="mz">${sleepyTrain(L.color, 30)}<span>${t.night}</span></div>`
           : `${cell(trains[0])}<div class="msep"></div>${cell(trains[1])}`}
       </div>`;
     }).join('');
@@ -461,6 +467,7 @@ class IdfmMetrocard extends HTMLElement {
       .dl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       .dl b { display: inline-block; min-width: 26px; }
       .warn { margin-top: 4px; color: #b3261e; font-weight: 700; }
+      .mdown { color: #ef7d00; font-weight: 700; }
       .board { background: #0c0c0d; margin: 0 6px; padding: 2px 12px; }
       .row { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 10px;
         padding: 10px 0; border-bottom: 1px solid #2a2a2c; }

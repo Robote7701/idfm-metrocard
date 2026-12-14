@@ -142,6 +142,7 @@ lines:
 - **Encart info** : horloge, destination des 2 départs, nombre de départs supprimés.
 - **Sur téléphone** (moins de 430 px de large), l'encart passe sous les chiffres.
 - **Mode nuit** 🌙 : entre 21 h et 7 h, quand aucun départ n'est annoncé et que le trafic n'est pas perturbé, la carte affiche « Fin de service » avec un petit train qui dort (et ses « zzz »). Ça se base sur les données, pas sur une grille d'horaires : les nuits où ça circule (fête de la musique, réveillon…), les départs s'affichent normalement. En cas de grève ou d'interruption, la carte garde l'affichage normal avec la pastille d'état. Désactivable avec `night_mode: false`.
+- **Données indisponibles** ⚠ : si tous les capteurs de l'arrêt sont « indisponibles » (panne de l'intégration IDFM ou de l'API PRIM), la carte l'indique au lieu d'afficher « Aucun départ annoncé » ou le train endormi, pour ne pas confondre panne et absence de trains.
 
 ## ⚠️ Limites
 
